@@ -21,6 +21,9 @@ public sealed record AppSettings
 
     public int TelegramPort { get; init; } = 1443;
 
+    /// <summary>The proxy already ran on <see cref="TelegramPort"/>, so Telegram may have a link with it saved.</summary>
+    public bool TelegramPortUsed { get; init; }
+
     /// <summary>32 hex characters, generated once so that the link saved in Telegram keeps working.</summary>
     public string? TelegramSecret { get; init; }
 
