@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Prosvet.Core/Prosvet.Core.csproj" />
+    <Project Path="src/Prosvet.Platform/Prosvet.Platform.csproj" />
+    <Project Path="src/Prosvet.Zapret/Prosvet.Zapret.csproj" />
+    <Project Path="src/Prosvet/Prosvet.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Prosvet.Platform.Tests/Prosvet.Platform.Tests.csproj" />
+    <Project Path="tests/Prosvet.Zapret.Tests/Prosvet.Zapret.Tests.csproj" />
+  </Folder>
+</Solution>
