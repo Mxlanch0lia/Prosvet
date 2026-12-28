@@ -16,6 +16,7 @@ public enum DemoScenario
     Diagnostics,
     First,
     Found,
+    Exit,
 }
 
 public static class DemoParse
@@ -35,6 +36,7 @@ public static class DemoParse
             case "diagnostics": scenario = DemoScenario.Diagnostics; return true;
             case "first": scenario = DemoScenario.First; return true;
             case "found": scenario = DemoScenario.Found; return true;
+            case "exit": scenario = DemoScenario.Exit; return true;
             default: scenario = DemoScenario.Off; return false;
         }
     }
@@ -56,14 +58,15 @@ public static class DemoServices
         var settings = new AppSettings
         {
             Strategy = strategy,
-            BypassWasOn = scenario == DemoScenario.On,
-            TelegramWasOn = scenario == DemoScenario.On,
+            BypassWasOn = scenario is DemoScenario.On or DemoScenario.Exit,
+            TelegramWasOn = scenario is DemoScenario.On or DemoScenario.Exit,
+            TelegramPortUsed = scenario is not (DemoScenario.Off or DemoScenario.First),
             RestoreOnStart = true,
             TrayHintShown = true,
         };
 
         var bypass = new FakeBypassService();
-        if (scenario == DemoScenario.On) bypass.SetInitial(ServiceState.On);
+        if (scenario is DemoScenario.On or DemoScenario.Exit) bypass.SetInitial(ServiceState.On);
         else if (scenario == DemoScenario.Failed)
         {
             bypass.SetInitial(ServiceState.Failed,
@@ -71,7 +74,7 @@ public static class DemoServices
         }
 
         var telegram = new FakeTelegramService();
-        if (scenario == DemoScenario.On) telegram.SetInitial(ServiceState.On);
+        if (scenario is DemoScenario.On or DemoScenario.Exit) telegram.SetInitial(ServiceState.On);
 
         var picker = new FakeStrategyPicker();
         if (scenario == DemoScenario.Picking) picker.HoldAtThirdStep = true;

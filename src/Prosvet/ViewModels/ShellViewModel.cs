@@ -16,6 +16,7 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
     private bool _isPreparing;
     private string _startupError = string.Empty;
     private string _notice = string.Empty;
+    private bool _isExitConfirmOpen;
     private bool _disposed;
 
     public ShellViewModel(Services services, AppPaths paths, IUiDispatcher ui, IClipboard clipboard)
@@ -27,6 +28,8 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
         RetryStartupCommand = new AsyncCommand(InitializeAsync, () => !_isPreparing && !_isReady,
             ex => ReportUnexpected(ex, "Startup"));
         DismissNoticeCommand = new RelayCommand(DismissNotice, () => HasNotice);
+        ConfirmExitCommand = new RelayCommand(ConfirmExit, () => _isExitConfirmOpen);
+        CancelExitCommand = new RelayCommand(CancelExit, () => _isExitConfirmOpen);
     }
 
     public MainPageViewModel Main { get; }
@@ -43,8 +46,11 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
     }
 
     public bool HasOldSetup => _oldSetup is not null;
+    public bool IsExitConfirmOpen => _isExitConfirmOpen;
     public AsyncCommand RetryStartupCommand { get; }
     public RelayCommand DismissNoticeCommand { get; }
+    public RelayCommand ConfirmExitCommand { get; }
+    public RelayCommand CancelExitCommand { get; }
 
     public bool IsStartupVisible => !_isReady;
     public bool IsPreparing => _isPreparing;
@@ -54,6 +60,7 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
     public bool HasNotice => _notice.Length > 0;
 
     public event EventHandler? ShowRequested;
+    public event EventHandler? ExitConfirmed;
 
     /// <summary>Ends when the last strategy search has cleaned up after itself. Never faults.</summary>
     public Task PickTask { get; set; } = Task.CompletedTask;
@@ -236,6 +243,15 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
 
     public void RequestShowWindow() => ShowRequested?.Invoke(this, EventArgs.Empty);
 
+    public void AskExit()
+    {
+        if (_disposed || _isExitConfirmOpen) return;
+        _isExitConfirmOpen = true;
+        OnPropertyChanged(nameof(IsExitConfirmOpen));
+        ConfirmExitCommand.RaiseCanExecuteChanged();
+        CancelExitCommand.RaiseCanExecuteChanged();
+    }
+
     public void ReportUnexpected(Exception ex, string area)
     {
         AppLog.Error(area, ex);
@@ -325,6 +341,27 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(Notice));
         OnPropertyChanged(nameof(HasNotice));
         DismissNoticeCommand.RaiseCanExecuteChanged();
+    }
+
+    private void ConfirmExit()
+    {
+        if (!_isExitConfirmOpen) return;
+        CloseExitConfirm();
+        ExitConfirmed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void CancelExit()
+    {
+        if (!_isExitConfirmOpen) return;
+        CloseExitConfirm();
+    }
+
+    private void CloseExitConfirm()
+    {
+        _isExitConfirmOpen = false;
+        OnPropertyChanged(nameof(IsExitConfirmOpen));
+        ConfirmExitCommand.RaiseCanExecuteChanged();
+        CancelExitCommand.RaiseCanExecuteChanged();
     }
 
     private void SetCurrentPage(PageViewModel? page)

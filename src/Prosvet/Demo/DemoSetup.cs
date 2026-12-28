@@ -38,7 +38,9 @@ public static class DemoSetup
                 shell.ShowOldSetupForDemo();
                 break;
             case DemoScenario.On:
+            case DemoScenario.Exit:
                 await shell.Main.CheckSitesAsync();
+                if (scenario == DemoScenario.Exit) shell.AskExit();
                 break;
             default:
                 shell.ShowMain();

@@ -145,6 +145,13 @@ public sealed class MainPageViewModel : PageViewModel
     public string TelegramMissingNote =>
         "Telegram не найден на этом компьютере. Скопируйте ссылку и откройте её на устройстве с Telegram.";
 
+    public string TelegramHint =>
+        !_telegramBusy
+        && _services.Telegram.State is ServiceState.Off or ServiceState.Failed
+        && _services.Settings.Current.TelegramPortUsed
+            ? "Если Telegram не загружается, отключите прокси в нём самом: Настройки → Продвинутые настройки → Тип соединения"
+            : "Чтобы Telegram работал через прокси, подключите его один раз";
+
     public bool HasTelegramActionError => !string.IsNullOrEmpty(_telegramActionError);
     public string TelegramActionError => _telegramActionError ?? string.Empty;
     public string CopyLinkText => _copyLinkText;
@@ -572,6 +579,7 @@ public sealed class MainPageViewModel : PageViewModel
         OnPropertyChanged(nameof(TelegramStatusIsError));
         OnPropertyChanged(nameof(TelegramConnectEnabled));
         OnPropertyChanged(nameof(TelegramMissingNoteVisible));
+        OnPropertyChanged(nameof(TelegramHint));
         OnPropertyChanged(nameof(TelegramActionError));
         OnPropertyChanged(nameof(HasTelegramActionError));
         ConnectTelegramCommand.RaiseCanExecuteChanged();

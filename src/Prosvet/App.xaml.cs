@@ -116,6 +116,7 @@ public partial class App : Application
 
         _shell = new ShellViewModel(_services, _paths, new WpfUiDispatcher(), new WpfClipboard());
         _shell.ShowRequested += (_, _) => ShowMainWindow();
+        _shell.ExitConfirmed += OnExitConfirmed;
 
 #if DEBUG
         if (demo)
@@ -219,8 +220,15 @@ public partial class App : Application
     {
         if (_reallyExit) return;
         e.Cancel = true;
+        if (_shell?.IsExitConfirmOpen == true && _shell.CancelExitCommand.CanExecute(null))
+            _shell.CancelExitCommand.Execute(null);
         _window?.Hide();
         ShowTrayHintOnce();
+    }
+
+    private void OnExitConfirmed(object? sender, EventArgs e)
+    {
+        _ = ExitApplicationAsync();
     }
 
     private void ShowTrayHintOnce()
@@ -277,7 +285,18 @@ public partial class App : Application
             {
                 var wantOn = _services.Telegram.State is not (ServiceState.On or ServiceState.Starting);
                 if (wantOn) await _shell.Main.RequestTelegramOnAsync();
-                else await _shell.Main.RequestTelegramOffAsync();
+                else
+                {
+                    await _shell.Main.RequestTelegramOffAsync();
+                    if (_services.Telegram.State == ServiceState.Off
+                        && _services.Settings.Current.TelegramPortUsed
+                        && _window is not { IsVisible: true })
+                    {
+                        ShowTrayBalloon(6000,
+                            "Прокси выключен. Если Telegram не загружается, отключите прокси и в нём: Настройки → Продвинутые настройки → Тип соединения",
+                            Forms.ToolTipIcon.Info);
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -287,7 +306,22 @@ public partial class App : Application
         };
 
         var exitItem = new Forms.ToolStripMenuItem("Выход");
-        exitItem.Click += async (_, _) => await ExitApplicationAsync();
+        exitItem.Click += async (_, _) =>
+        {
+            if (_shell is not null && _services is not null
+                && _services.Telegram.State is ServiceState.On or ServiceState.Starting)
+            {
+                if (_shell.IsExitConfirmOpen)
+                {
+                    await ExitApplicationAsync();
+                    return;
+                }
+                ShowMainWindow();
+                _shell.AskExit();
+                return;
+            }
+            await ExitApplicationAsync();
+        };
 
         _trayMenu = new Forms.ContextMenuStrip();
         _trayMenu.Items.Add(openItem);
@@ -335,6 +369,19 @@ public partial class App : Application
 
     private void OnServiceChanged(object? sender, EventArgs e) => PostToUi(UpdateTrayChecks);
 
+    private void ShowTrayBalloon(int timeout, string text, Forms.ToolTipIcon icon)
+    {
+        if (_tray is null) return;
+        try
+        {
+            _tray.ShowBalloonTip(timeout, AppInfo.Name, text, icon);
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("TrayNotice", ex);
+        }
+    }
+
     private void PostToUi(Action action)
     {
         if (Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished) return;
@@ -364,6 +411,7 @@ public partial class App : Application
         _reallyExit = true;
         await StopServicesAsync();
         DisposeTray();
+        if (_shell is not null) _shell.ExitConfirmed -= OnExitConfirmed;
         try
         {
             _shell?.Dispose();

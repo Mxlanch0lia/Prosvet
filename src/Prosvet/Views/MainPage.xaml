@@ -253,7 +253,7 @@
                                    Visibility="{Binding HasTelegramActionError, Converter={StaticResource BoolToVisibility}}"
                                    Style="{StaticResource ErrorTextStyle}" />
                         <Border Height="1" Background="{DynamicResource Hairline}" Margin="0,12,0,10" />
-                        <TextBlock Text="Чтобы Telegram работал через прокси, подключите его один раз"
+                        <TextBlock Text="{Binding TelegramHint}"
                                    Style="{StaticResource SecondaryTextStyle}" />
                         <TextBlock Text="{Binding TelegramMissingNote}" Margin="0,6,0,0"
                                    Visibility="{Binding TelegramMissingNoteVisible, Converter={StaticResource BoolToVisibility}}"

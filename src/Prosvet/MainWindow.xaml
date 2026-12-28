@@ -26,6 +26,9 @@
                         <DataTrigger Binding="{Binding Main.HasConflicts}" Value="True">
                             <Setter Property="IsEnabled" Value="False" />
                         </DataTrigger>
+                        <DataTrigger Binding="{Binding IsExitConfirmOpen}" Value="True">
+                            <Setter Property="IsEnabled" Value="False" />
+                        </DataTrigger>
                     </Style.Triggers>
                 </Style>
             </ContentControl.Style>
@@ -150,6 +153,35 @@
                                 Command="{Binding Main.ConfirmConflictsCommand}" Margin="8,0,0,0"
                                 IsEnabled="{Binding Main.CanConfirmConflicts}"
                                 AutomationProperties.Name="Отключить и продолжить" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Exit confirmation panel -->
+        <Grid Background="{DynamicResource Backdrop}" Panel.ZIndex="25"
+              Visibility="{Binding IsExitConfirmOpen, Converter={StaticResource BoolToVisibility}}">
+            <Border Style="{StaticResource CardBorderStyle}" Width="360" Padding="20"
+                    VerticalAlignment="Center" HorizontalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="Выключить прокси и выйти?" FontSize="16" FontWeight="SemiBold"
+                               Foreground="{DynamicResource Text}" TextWrapping="Wrap" />
+                    <TextBlock Text="Если Telegram подключён через «Просвет», после выхода он перестанет загружаться. Чтобы он работал без «Просвета», отключите в нём прокси: Настройки → Продвинутые настройки → Тип соединения"
+                               Style="{StaticResource BodyTextStyle}" Margin="0,10,0,0" />
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="ExitCancelButton" Grid.Column="1" Content="Отмена"
+                                Style="{StaticResource QuietButtonStyle}"
+                                Command="{Binding CancelExitCommand}"
+                                AutomationProperties.Name="Отмена" />
+                        <Button x:Name="ExitConfirmButton" Grid.Column="2" Content="Выйти"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Command="{Binding ConfirmExitCommand}" Margin="8,0,0,0"
+                                AutomationProperties.Name="Выйти" />
                     </Grid>
                 </StackPanel>
             </Border>
