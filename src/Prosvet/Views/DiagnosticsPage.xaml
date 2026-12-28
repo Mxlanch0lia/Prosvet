@@ -1,0 +1,99 @@
+<UserControl x:Class="Prosvet.Views.DiagnosticsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="clr-namespace:Prosvet.Core;assembly=Prosvet.Core"
+             Focusable="False">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="20,12,20,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Button Style="{StaticResource IconButtonStyle}" Content="&#xE72B;"
+                    Command="{Binding BackCommand}" VerticalAlignment="Center"
+                    AutomationProperties.Name="Назад" />
+            <TextBlock Grid.Column="1" Text="Проверка компьютера" Style="{StaticResource HeadlineTextStyle}"
+                       VerticalAlignment="Center" Margin="8,0,0,0" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      Focusable="False">
+            <Grid Margin="20,14,14,8">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,80,0,0"
+                            Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}">
+                    <ProgressBar Style="{StaticResource ThinProgressBarStyle}" Width="220" Height="4"
+                                 IsIndeterminate="True" AutomationProperties.Name="Идёт проверка компьютера" />
+                    <TextBlock Text="Проверяем компьютер…" Style="{StaticResource SecondaryTextStyle}"
+                               HorizontalAlignment="Center" Margin="0,10,0,0" />
+                </StackPanel>
+
+                <TextBlock Text="{Binding ErrorMessage}"
+                           Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}"
+                           Style="{StaticResource ErrorTextStyle}" />
+
+                <TextBlock Text="Проверка не нашла замечаний."
+                           Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}"
+                           Style="{StaticResource SecondaryTextStyle}" Margin="0,12,6,0" />
+
+                <ItemsControl ItemsSource="{Binding Items}"
+                              Visibility="{Binding HasItems, Converter={StaticResource BoolToVisibility}}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource CardBorderStyle}" Padding="14,12" Margin="0,0,6,8">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource FontIcons}"
+                                               FontSize="16" VerticalAlignment="Top" Margin="0,1,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="{x:Type TextBlock}">
+                                                <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Severity}" Value="{x:Static core:Severity.Ok}">
+                                                        <Setter Property="Foreground" Value="{DynamicResource Ok}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Severity}" Value="{x:Static core:Severity.Warning}">
+                                                        <Setter Property="Foreground" Value="{DynamicResource Warn}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Severity}" Value="{x:Static core:Severity.Problem}">
+                                                        <Setter Property="Foreground" Value="{DynamicResource Bad}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource Text}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Message}" Style="{StaticResource SecondaryTextStyle}"
+                                                   Margin="0,2,0,0" />
+                                        <TextBlock Text="{Binding ErrorMessage}" Margin="0,4,0,0"
+                                                   Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}"
+                                                   Style="{StaticResource ErrorTextStyle}" />
+                                        <Button Content="{Binding FixButtonText}" Style="{StaticResource QuietButtonStyle}"
+                                                Command="{Binding FixCommand}" HorizontalAlignment="Left"
+                                                Margin="-10,4,0,0"
+                                                Visibility="{Binding HasFix, Converter={StaticResource BoolToVisibility}}"
+                                                AutomationProperties.Name="{Binding FixButtonText}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+        </ScrollViewer>
+
+        <Button Grid.Row="2" Content="Проверить снова" Style="{StaticResource PrimaryButtonStyle}"
+                Command="{Binding RunCommand}" HorizontalAlignment="Left" Margin="20,4,20,14"
+                AutomationProperties.Name="Проверить компьютер снова" />
+    </Grid>
+</UserControl>

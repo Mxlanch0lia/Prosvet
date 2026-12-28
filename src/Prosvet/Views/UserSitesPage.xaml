@@ -1,0 +1,55 @@
+<UserControl x:Class="Prosvet.Views.UserSitesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="20,12,20,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Button Style="{StaticResource IconButtonStyle}" Content="&#xE72B;"
+                    Command="{Binding BackCommand}" VerticalAlignment="Center"
+                    AutomationProperties.Name="Назад" />
+            <TextBlock Grid.Column="1" Text="Свои сайты" Style="{StaticResource HeadlineTextStyle}"
+                       VerticalAlignment="Center" Margin="8,0,0,0" />
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="20,14,20,16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock Text="По одному сайту в строке. Можно вставлять ссылки целиком."
+                       Style="{StaticResource SecondaryTextStyle}" />
+            <TextBox Grid.Row="1" Style="{StaticResource AppTextBoxStyle}" Margin="0,10,0,0"
+                     AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                     VerticalContentAlignment="Top" MinHeight="260"
+                     Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
+                     AutomationProperties.Name="Список своих сайтов" />
+            <StackPanel Grid.Row="2" Margin="0,10,0,0">
+                <TextBlock Text="{Binding ErrorMessage}"
+                           Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}"
+                           Style="{StaticResource ErrorTextStyle}" />
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding SavedMessage}" VerticalAlignment="Center"
+                               FontSize="{StaticResource SecondaryFontSize}"
+                               Foreground="{DynamicResource Ok}"
+                               Visibility="{Binding HasSavedMessage, Converter={StaticResource BoolToVisibility}}" />
+                    <Button Grid.Column="1" Content="Сохранить" Style="{StaticResource PrimaryButtonStyle}"
+                            Command="{Binding SaveCommand}" AutomationProperties.Name="Сохранить свои сайты" />
+                </Grid>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

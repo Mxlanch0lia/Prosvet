@@ -7,7 +7,7 @@
 | zapret-discord-youtube | 2.0.0 | Flowseal; в `LICENSE.txt` также указан bol-van | MIT (`payload/zapret/LICENSE.txt`) | https://github.com/Flowseal/zapret-discord-youtube |
 | zapret2 | не указана в файлах | bol-van | MIT (`payload/zapret/LICENSE.txt`) | https://github.com/bol-van/zapret2 |
 | WinDivert | 2.2 (из версии `WinDivert64.sys`) | basil00 (Basil) | LGPL-3.0 или GPL-2.0 на выбор (указано в `payload/zapret/LICENSE.txt`) | https://github.com/basil00/WinDivert |
-| Cygwin runtime (`cygwin1.dll`) | 3.4.10 (из версии файла) | Cygwin Authors / Red Hat (из копирайта файла) | не указана в файлах (текста лицензии нет) | https://cygwin.com |
+| Cygwin runtime (`cygwin1.dll`) | 3.4.10 (из версии файла) | Cygwin Authors / Red Hat (из копирайта файла) | LGPL-3.0-or-later (https://cygwin.com/licensing.html) | https://cygwin.com |
 | tg-ws-proxy | 1.12.0 | Flowseal | MIT (`payload/telegram/app/LICENSE`) | https://github.com/Flowseal/tg-ws-proxy |
 | CPython | 3.13.9 | Python Software Foundation | PSF License Version 2 (`payload/telegram/LICENSE.txt`) | https://www.python.org |
 | anyio | 4.16.0 | Alex Grönholm | MIT | https://anyio.readthedocs.io |
@@ -25,4 +25,17 @@
 | sniffio | 1.3.1 | Nathaniel J. Smith | MIT OR Apache-2.0 | https://github.com/python-trio/sniffio |
 | typing_extensions | 4.16.0 | Guido van Rossum, Jukka Lehtosalo, Łukasz Langa, Michael Lee | PSF-2.0 | https://github.com/python/typing_extensions |
 
-Тексты лицензий Python-пакетов сохранены в `payload/telegram/lib/*.dist-info` (папки `licenses/` или файлы `LICENSE*`). Текст лицензии Cygwin в поставляемых файлах отсутствует и помечен как неизвестный.
+Тексты лицензий Python-пакетов сохранены в `payload/telegram/lib/*.dist-info` (папки `licenses/` или файлы `LICENSE*`).
+
+В готовую сборку также входит среда .NET (автор Microsoft, лицензия MIT), её лицензия и уведомления лежат в `licenses/dotnet`.
+
+## WinDivert и Cygwin (LGPL)
+
+`WinDivert.dll`, `WinDivert64.sys` и `cygwin1.dll` входят в «Запрет» и поставляются без изменений, отдельными файлами в `payload/zapret/bin`. Их можно заменить своей сборкой. «Просвет» использует WinDivert на условиях LGPL-3.0.
+
+Тексты лицензий: `licenses/LGPL-3.0.txt` и `licenses/GPL-3.0.txt` (LGPL дополняет GPL).
+
+Исходный код:
+
+- WinDivert: https://github.com/basil00/WinDivert (версия 2.2)
+- Cygwin: репозиторий `newlib-cygwin`, папка `winsup`, как его получить: https://cygwin.com/git.html (версия 3.4.10)

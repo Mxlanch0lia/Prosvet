@@ -130,6 +130,9 @@ public interface IAutostart
 {
     bool IsEnabled { get; }
     Task SetAsync(bool enabled);
+
+    /// <summary>Updates the copy that Windows starts if this program is newer.</summary>
+    Task RefreshAsync();
 }
 
 /// <summary>Unpacks bundled third-party files on first run or after an app update.</summary>

@@ -1,0 +1,247 @@
+<UserControl x:Class="Prosvet.Views.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="20,12,20,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Button Style="{StaticResource IconButtonStyle}" Content="&#xE72B;"
+                    Command="{Binding BackCommand}" VerticalAlignment="Center"
+                    AutomationProperties.Name="Назад" />
+            <TextBlock Grid.Column="1" Text="Настройки" Style="{StaticResource HeadlineTextStyle}"
+                       VerticalAlignment="Center" Margin="8,0,0,0" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      Focusable="False">
+            <StackPanel Margin="20,12,12,16">
+                <TextBlock Text="{Binding ErrorMessage}"
+                           Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}"
+                           Style="{StaticResource ErrorTextStyle}" Margin="0,0,8,8" />
+
+                <!-- Запуск -->
+                <TextBlock Text="Запуск" Style="{StaticResource SectionTextStyle}" Margin="4,0,0,6" />
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <StackPanel>
+                        <Grid Margin="14,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Запускать вместе с Windows" Foreground="{DynamicResource Text}"
+                                           TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding AutostartError}" Margin="0,4,0,0"
+                                           Visibility="{Binding HasAutostartError, Converter={StaticResource BoolToVisibility}}"
+                                           Style="{StaticResource ErrorTextStyle}" />
+                            </StackPanel>
+                            <ToggleButton Grid.Column="1" Style="{StaticResource SwitchStyle}"
+                                          IsChecked="{Binding AutostartEnabled, Mode=TwoWay}"
+                                          IsEnabled="{Binding IsAutostartSwitchEnabled}"
+                                          VerticalAlignment="Center" Margin="12,0,0,0"
+                                          AutomationProperties.Name="Запускать вместе с Windows" />
+                        </Grid>
+                        <Border Height="1" Background="{DynamicResource Hairline}" />
+                        <Grid Margin="14,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Включать то, что работало в прошлый раз"
+                                       Foreground="{DynamicResource Text}" TextWrapping="Wrap"
+                                       VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <ToggleButton Grid.Column="1" Style="{StaticResource SwitchStyle}"
+                                          IsChecked="{Binding RestoreOnStart, Mode=TwoWay}"
+                                          VerticalAlignment="Center"
+                                          AutomationProperties.Name="Включать то, что работало в прошлый раз" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Обход -->
+                <TextBlock Text="Обход" Style="{StaticResource SectionTextStyle}" Margin="4,16,0,6" />
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <StackPanel>
+                        <Grid Margin="14,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="190" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Способ обхода" Foreground="{DynamicResource Text}"
+                                       VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                            <Grid Grid.Column="1">
+                                <ComboBox Style="{StaticResource AppComboBoxStyle}"
+                                          ItemsSource="{Binding Strategies}" DisplayMemberPath="DisplayName"
+                                          SelectedItem="{Binding SelectedStrategy, Mode=TwoWay}"
+                                          AutomationProperties.Name="Способ обхода" />
+                                <TextBlock Text="Не подобран" Foreground="{DynamicResource Muted}"
+                                           FontSize="{StaticResource BodyFontSize}" Margin="11,0,0,0"
+                                           VerticalAlignment="Center" IsHitTestVisible="False"
+                                           Visibility="{Binding StrategyPlaceholderVisible, Converter={StaticResource BoolToVisibility}}" />
+                            </Grid>
+                        </Grid>
+                        <Border Height="1" Background="{DynamicResource Hairline}" />
+                        <Grid Margin="14,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,12,0">
+                                <TextBlock Text="Режим для игр" Foreground="{DynamicResource Text}" />
+                                <TextBlock Text="Включите, если не работает онлайн-игра. Может мешать другим программам"
+                                           Style="{StaticResource SecondaryTextStyle}" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <ToggleButton Grid.Column="1" Style="{StaticResource SwitchStyle}"
+                                          IsChecked="{Binding IsGamesOn, Mode=TwoWay}"
+                                          VerticalAlignment="Center"
+                                          AutomationProperties.Name="Режим для игр" />
+                        </Grid>
+                        <Border Height="1" Background="{DynamicResource Hairline}" />
+                        <StackPanel Margin="14,12">
+                            <TextBlock Text="Режим видео YouTube" Foreground="{DynamicResource Text}" />
+                            <TextBlock Text="Смените, если видео не загружается"
+                                       Style="{StaticResource SecondaryTextStyle}" Margin="0,3,0,0" />
+                            <ComboBox Style="{StaticResource AppComboBoxStyle}"
+                                      ItemsSource="{Binding YouTubeModes}" DisplayMemberPath="Title"
+                                      SelectedItem="{Binding SelectedYouTubeMode, Mode=TwoWay}"
+                                      Width="240" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                      AutomationProperties.Name="Режим видео YouTube" />
+                        </StackPanel>
+                        <Border Height="1" Background="{DynamicResource Hairline}" />
+                        <Button Style="{StaticResource QuietButtonStyle}" Foreground="{DynamicResource Text}"
+                                Command="{Binding OpenSitesCommand}" Margin="4,4"
+                                Padding="10,8" MinHeight="44" HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Stretch"
+                                AutomationProperties.Name="Свои сайты">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Свои сайты" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="&#xE76C;" FontFamily="{StaticResource FontIcons}"
+                                           FontSize="12" Foreground="{DynamicResource Muted}"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <!-- Обновления -->
+                <TextBlock Text="Обновления" Style="{StaticResource SectionTextStyle}" Margin="4,16,0,6" />
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <StackPanel Margin="14,12">
+                        <TextBlock Text="{Binding VersionLine}" Foreground="{DynamicResource Text}"
+                                   TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <Button Content="{Binding UpdateButtonText}" Style="{StaticResource QuietButtonStyle}"
+                                    Command="{Binding CheckUpdatesCommand}" Margin="-10,0,0,0"
+                                    AutomationProperties.Name="Проверить обновления" />
+                            <Button Content="Обновить" Style="{StaticResource PrimaryButtonStyle}"
+                                    Command="{Binding InstallUpdateCommand}" Margin="8,0,0,0"
+                                    Visibility="{Binding HasPendingUpdate, Converter={StaticResource BoolToVisibility}}"
+                                    AutomationProperties.Name="Установить обновление" />
+                        </StackPanel>
+                        <ProgressBar Style="{StaticResource ThinProgressBarStyle}" Margin="0,10,0,0"
+                                     Minimum="0" Maximum="100" Value="{Binding UpdateProgress, Mode=OneWay}"
+                                     IsIndeterminate="{Binding IsCheckingUpdate, Mode=OneWay}"
+                                     Visibility="{Binding IsUpdateProgressVisible, Converter={StaticResource BoolToVisibility}}"
+                                     AutomationProperties.Name="Ход обновления" />
+                        <TextBlock Text="{Binding UpdateProgressText}" Margin="0,4,0,0"
+                                   Visibility="{Binding IsInstallProgressTextVisible, Converter={StaticResource BoolToVisibility}}"
+                                   Style="{StaticResource SecondaryTextStyle}" />
+                        <TextBlock Text="{Binding UpdateMessage}" Margin="0,8,0,0"
+                                   Visibility="{Binding HasUpdateMessage, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock.Style>
+                                <Style TargetType="{x:Type TextBlock}">
+                                    <Setter Property="FontSize" Value="{StaticResource SecondaryFontSize}" />
+                                    <Setter Property="TextWrapping" Value="Wrap" />
+                                    <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding UpdateMessageIsError}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource Bad}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <!-- Помощь -->
+                <TextBlock Text="Помощь" Style="{StaticResource SectionTextStyle}" Margin="4,16,0,6" />
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <StackPanel>
+                        <Button Style="{StaticResource QuietButtonStyle}" Foreground="{DynamicResource Text}"
+                                Command="{Binding OpenDiagnosticsCommand}" Margin="4,4"
+                                Padding="10,8" MinHeight="44" HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Stretch"
+                                AutomationProperties.Name="Проверка компьютера">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Проверка компьютера" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="&#xE76C;" FontFamily="{StaticResource FontIcons}"
+                                           FontSize="12" Foreground="{DynamicResource Muted}"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                        </Button>
+                        <Border Height="1" Background="{DynamicResource Hairline}" />
+                        <Button Style="{StaticResource QuietButtonStyle}" Foreground="{DynamicResource Text}"
+                                Command="{Binding OpenLogsCommand}" Margin="4,4"
+                                Padding="10,8" MinHeight="44" HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Stretch"
+                                AutomationProperties.Name="Открыть папку с журналами">
+                            <TextBlock Text="Открыть папку с журналами" VerticalAlignment="Center"
+                                       HorizontalAlignment="Left" />
+                        </Button>
+                        <TextBlock Text="{Binding HelpError}" Margin="14,0,14,10"
+                                   Visibility="{Binding HasHelpError, Converter={StaticResource BoolToVisibility}}"
+                                   Style="{StaticResource ErrorTextStyle}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- О программе -->
+                <TextBlock Text="О программе" Style="{StaticResource SectionTextStyle}" Margin="4,16,0,6" />
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <StackPanel Margin="14,12">
+                        <TextBlock Text="{Binding AppLine}" Foreground="{DynamicResource Text}" FontWeight="SemiBold" />
+                        <TextBlock Text="Просвет — небольшая оболочка поверх работ Flowseal и bol-van."
+                                   Style="{StaticResource SecondaryTextStyle}" Margin="0,4,0,0" />
+                        <StackPanel Margin="0,6,0,0">
+                            <Button Content="Запрет на GitHub" Style="{StaticResource QuietButtonStyle}"
+                                    Command="{Binding OpenFlowsealCommand}" Margin="-10,0,0,0"
+                                    HorizontalAlignment="Left"
+                                    AutomationProperties.Name="Открыть Запрет на GitHub" />
+                            <Button Content="tg-ws-proxy на GitHub" Style="{StaticResource QuietButtonStyle}"
+                                    Command="{Binding OpenTelegramProxyCommand}" Margin="-10,0,0,0"
+                                    HorizontalAlignment="Left"
+                                    AutomationProperties.Name="Открыть tg-ws-proxy на GitHub" />
+                            <Button Content="zapret2 (bol-van) на GitHub" Style="{StaticResource QuietButtonStyle}"
+                                    Command="{Binding OpenBolVanCommand}" Margin="-10,0,0,0"
+                                    HorizontalAlignment="Left"
+                                    AutomationProperties.Name="Открыть GitHub bol-van" />
+                            <Button Content="Лицензии" Style="{StaticResource QuietButtonStyle}"
+                                    Command="{Binding OpenThirdPartyCommand}" Margin="-10,0,0,0"
+                                    HorizontalAlignment="Left"
+                                    AutomationProperties.Name="Открыть файл THIRD-PARTY.md" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding AboutError}" Margin="0,4,0,0"
+                                   Visibility="{Binding HasAboutError, Converter={StaticResource BoolToVisibility}}"
+                                   Style="{StaticResource ErrorTextStyle}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

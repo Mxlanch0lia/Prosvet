@@ -24,7 +24,7 @@ public sealed class ZapretUpdaterTests
         var handler = new FakeHandler();
         handler.Routes[LatestUrl] = () => JsonResponse(
             "{\"tag_name\":\"v2.1.0\",\"html_url\":\"https://github.com/Flowseal/zapret-discord-youtube/releases/tag/v2.1.0\"}");
-        var updater = new ZapretUpdater(paths, handler, () => false);
+        var updater = new ZapretUpdater(paths, handler, () => false, _ => true);
 
         var update = await updater.CheckAsync(CancellationToken.None);
 
@@ -43,7 +43,7 @@ public sealed class ZapretUpdaterTests
         using var temp = new TempFolder();
         var paths = SetupInstalled(temp, "2.0.0");
         var handler = new FakeHandler { Throw = new HttpRequestException("offline") };
-        var updater = new ZapretUpdater(paths, handler, () => false);
+        var updater = new ZapretUpdater(paths, handler, () => false, _ => true);
 
         await Assert.ThrowsAsync<UserFacingException>(() => updater.CheckAsync(CancellationToken.None));
     }
@@ -61,7 +61,7 @@ public sealed class ZapretUpdaterTests
         handler.Routes[TagsBase + "2.1.0"] = () => JsonResponse(ReleaseJson("2.1.0", "zapret-discord-youtube-2.1.0.zip",
             DownloadBase + "2.1.0/zapret-discord-youtube-2.1.0.zip", digest, zip.Length));
         handler.Routes[DownloadBase + "2.1.0/zapret-discord-youtube-2.1.0.zip"] = () => BytesResponse(zip);
-        var updater = new ZapretUpdater(paths, handler, () => false);
+        var updater = new ZapretUpdater(paths, handler, () => false, _ => true);
         var progress = new RecordingProgress();
 
         await updater.InstallAsync(new UpdateInfo("2.1.0", "page"), progress, CancellationToken.None);
@@ -95,7 +95,7 @@ public sealed class ZapretUpdaterTests
             "zapret-discord-youtube-2.1.0.zip",
             DownloadBase + "2.1.0/zapret-discord-youtube-2.1.0.zip", badDigest, zip.Length));
         handler.Routes[DownloadBase + "2.1.0/zapret-discord-youtube-2.1.0.zip"] = () => BytesResponse(zip);
-        var updater = new ZapretUpdater(paths, handler, () => false);
+        var updater = new ZapretUpdater(paths, handler, () => false, _ => true);
 
         await Assert.ThrowsAsync<UserFacingException>(() =>
             updater.InstallAsync(new UpdateInfo("2.1.0", "page"), new RecordingProgress(), CancellationToken.None));
@@ -115,7 +115,7 @@ public sealed class ZapretUpdaterTests
         handler.Routes[TagsBase + "2.1.0"] = () => JsonResponse(ReleaseJson("2.1.0",
             "zapret-discord-youtube-2.1.0.zip", downloadUrl, digest: null, zip.Length));
         handler.Routes[downloadUrl] = () => BytesResponse(zip);
-        var updater = new ZapretUpdater(paths, handler, () => false);
+        var updater = new ZapretUpdater(paths, handler, () => false, _ => true);
 
         await Assert.ThrowsAsync<UserFacingException>(() =>
             updater.InstallAsync(new UpdateInfo("2.1.0", "page"), new RecordingProgress(), CancellationToken.None));
@@ -136,7 +136,7 @@ public sealed class ZapretUpdaterTests
         handler.Routes[TagsBase + "2.1.0"] = () => JsonResponse(ReleaseJson("2.1.0",
             "zapret-discord-youtube-2.1.0.zip", foreignUrl, digest, zip.Length));
         handler.Routes[foreignUrl] = () => BytesResponse(zip);
-        var updater = new ZapretUpdater(paths, handler, () => false);
+        var updater = new ZapretUpdater(paths, handler, () => false, _ => true);
 
         await Assert.ThrowsAsync<UserFacingException>(() =>
             updater.InstallAsync(new UpdateInfo("2.1.0", "page"), new RecordingProgress(), CancellationToken.None));
@@ -157,7 +157,7 @@ public sealed class ZapretUpdaterTests
         handler.Routes[TagsBase + "2.1.0"] = () => JsonResponse(ReleaseJson("2.1.0",
             "zapret-discord-youtube-2.1.0.zip", downloadUrl, digest, zip.Length));
         handler.Routes[downloadUrl] = () => BytesResponse(zip);
-        var updater = new ZapretUpdater(paths, handler, () => false);
+        var updater = new ZapretUpdater(paths, handler, () => false, _ => true);
 
         await Assert.ThrowsAsync<UserFacingException>(() =>
             updater.InstallAsync(new UpdateInfo("2.1.0", "page"), new RecordingProgress(), CancellationToken.None));
@@ -173,13 +173,33 @@ public sealed class ZapretUpdaterTests
         using var temp = new TempFolder();
         var paths = SetupInstalled(temp, "2.0.0");
         var handler = new FakeHandler();
-        var updater = new ZapretUpdater(paths, handler, () => true);
+        var updater = new ZapretUpdater(paths, handler, () => true, _ => true);
 
         await Assert.ThrowsAsync<UserFacingException>(() =>
             updater.InstallAsync(new UpdateInfo("2.1.0", "page"), new RecordingProgress(), CancellationToken.None));
 
         Assert.Empty(handler.Requests);
         AssertOldVersionKept(paths);
+    }
+
+    [Fact]
+    public async Task InstallAsync_IncompatibleVersionKeepsOldOne()
+    {
+        using var temp = new TempFolder();
+        var paths = SetupInstalled(temp, "2.0.0");
+        var zip = BuildZip(false);
+        var downloadUrl = DownloadBase + "2.1.0/zapret-discord-youtube-2.1.0.zip";
+        var handler = new FakeHandler();
+        handler.Routes[TagsBase + "2.1.0"] = () => JsonResponse(ReleaseJson("2.1.0",
+            "zapret-discord-youtube-2.1.0.zip", downloadUrl, "sha256:" + Sha256(zip), zip.Length));
+        handler.Routes[downloadUrl] = () => BytesResponse(zip);
+        var updater = new ZapretUpdater(paths, handler, () => false, _ => false);
+
+        await Assert.ThrowsAsync<UserFacingException>(() =>
+            updater.InstallAsync(new UpdateInfo("2.1.0", "page"), new RecordingProgress(), CancellationToken.None));
+
+        AssertOldVersionKept(paths);
+        Assert.False(Directory.Exists(paths.Zapret + ".new"));
     }
 
     private static AppPaths SetupInstalled(TempFolder temp, string version)

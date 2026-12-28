@@ -1,0 +1,93 @@
+using System.IO;
+using Prosvet.Core;
+
+namespace Prosvet.Demo;
+
+public enum DemoScenario
+{
+    Off,
+    On,
+    Failed,
+    Picking,
+    Picked,
+    NotNeeded,
+    Settings,
+    Sites,
+    Diagnostics,
+    First,
+}
+
+public static class DemoParse
+{
+    public static bool Parse(string value, out DemoScenario scenario)
+    {
+        switch (value.Trim().ToLowerInvariant())
+        {
+            case "off": scenario = DemoScenario.Off; return true;
+            case "on": scenario = DemoScenario.On; return true;
+            case "failed": scenario = DemoScenario.Failed; return true;
+            case "picking": scenario = DemoScenario.Picking; return true;
+            case "picked": scenario = DemoScenario.Picked; return true;
+            case "notneeded": scenario = DemoScenario.NotNeeded; return true;
+            case "settings": scenario = DemoScenario.Settings; return true;
+            case "sites": scenario = DemoScenario.Sites; return true;
+            case "diagnostics": scenario = DemoScenario.Diagnostics; return true;
+            case "first": scenario = DemoScenario.First; return true;
+            default: scenario = DemoScenario.Off; return false;
+        }
+    }
+}
+
+public static class DemoEnvironment
+{
+    public static AppPaths Paths { get; } =
+        new(Path.Combine(Path.GetTempPath(), "ProsvetDemo"));
+}
+
+public static class DemoServices
+{
+    public static Services Create(DemoScenario scenario)
+    {
+        var strategy = scenario == DemoScenario.Off || scenario == DemoScenario.First
+            ? null
+            : "general (ALT3)";
+        var settings = new AppSettings
+        {
+            Strategy = strategy,
+            BypassWasOn = scenario == DemoScenario.On,
+            TelegramWasOn = scenario == DemoScenario.On,
+            RestoreOnStart = true,
+            TrayHintShown = true,
+        };
+
+        var bypass = new FakeBypassService();
+        if (scenario == DemoScenario.On) bypass.SetInitial(ServiceState.On);
+        else if (scenario == DemoScenario.Failed)
+        {
+            bypass.SetInitial(ServiceState.Failed,
+                "Не удалось запустить обход. Нажмите «Проверить доступ» или откройте проверку компьютера в настройках.");
+        }
+
+        var telegram = new FakeTelegramService();
+        if (scenario == DemoScenario.On) telegram.SetInitial(ServiceState.On);
+
+        var picker = new FakeStrategyPicker();
+        if (scenario == DemoScenario.Picking) picker.HoldAtThirdStep = true;
+        else if (scenario == DemoScenario.Picked)
+            picker.Result = new PickResult(PickOutcome.Found, picker.ThirdStrategy, 11, 14);
+        else if (scenario == DemoScenario.NotNeeded)
+            picker.Result = new PickResult(PickOutcome.NotNeeded, null, 0, 14);
+
+        return new Services(
+            new FakeSettingsStore(settings),
+            bypass,
+            picker,
+            new FakeSiteChecker(),
+            new FakeUserSites(),
+            telegram,
+            new FakeZapretUpdater(),
+            new FakeDiagnostics(),
+            new FakeAutostart(),
+            new FakePayloadInstaller());
+    }
+}

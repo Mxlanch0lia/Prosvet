@@ -1,12 +1,105 @@
 ﻿<Window x:Class="Prosvet.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:Prosvet"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="Просвет"
+        Icon="/Assets/app.ico"
+        Width="420" Height="640"
+        SizeToContent="WidthAndHeight"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Page}"
+        Foreground="{DynamicResource Text}"
+        FontFamily="{StaticResource FontBody}"
+        FontSize="{StaticResource BodyFontSize}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <Grid Width="420" Height="640" Background="{DynamicResource Page}">
+        <ContentControl Content="{Binding CurrentPage}" Focusable="False"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
 
+        <!-- Startup / payload preparation -->
+        <Grid Background="{DynamicResource Page}"
+              Visibility="{Binding IsStartupVisible, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="32,0">
+                <StackPanel Visibility="{Binding IsPreparing, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="Готовим файлы…" FontFamily="{StaticResource FontDisplay}"
+                               FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource Text}"
+                               HorizontalAlignment="Center" TextWrapping="Wrap" />
+                    <ProgressBar Style="{StaticResource ThinProgressBarStyle}" Width="240" Height="6"
+                                 Margin="0,18,0,0" IsIndeterminate="True"
+                                 AutomationProperties.Name="Подготовка файлов" />
+                </StackPanel>
+                <StackPanel Visibility="{Binding HasStartupError, Converter={StaticResource BoolToVisibility}}"
+                            MaxWidth="340">
+                    <TextBlock Text="{Binding StartupError}" FontSize="16" FontWeight="SemiBold"
+                               Foreground="{DynamicResource Bad}" TextWrapping="Wrap" TextAlignment="Center" />
+                    <Button Content="Повторить" Style="{StaticResource PrimaryButtonStyle}"
+                            Command="{Binding RetryStartupCommand}" HorizontalAlignment="Center" Margin="0,18,0,0"
+                            AutomationProperties.Name="Повторить подготовку файлов" />
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+
+        <!-- Conflicts panel -->
+        <Grid Background="{DynamicResource Backdrop}" Panel.ZIndex="20"
+              Visibility="{Binding Main.HasConflicts, Converter={StaticResource BoolToVisibility}}">
+            <Border Style="{StaticResource CardBorderStyle}" Width="360" Padding="20"
+                    VerticalAlignment="Center" HorizontalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="Мешает другая программа обхода" FontSize="16" FontWeight="SemiBold"
+                               Foreground="{DynamicResource Text}" TextWrapping="Wrap" />
+                    <ScrollViewer MaxHeight="190" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled" Margin="0,12,0,0" Focusable="False">
+                        <ItemsControl ItemsSource="{Binding Main.Conflicts}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,6,10">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource Text}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Description}" Style="{StaticResource SecondaryTextStyle}"
+                                                   Margin="0,2,0,0" />
+                                        <TextBlock Text="{Binding Hint}" Style="{StaticResource ErrorTextStyle}"
+                                                   Margin="0,2,0,0"
+                                                   Visibility="{Binding HasHint, Converter={StaticResource BoolToVisibility}}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="ConflictCancelButton" Grid.Column="1" Content="Отмена"
+                                Style="{StaticResource QuietButtonStyle}"
+                                Command="{Binding Main.CancelConflictsCommand}"
+                                AutomationProperties.Name="Отмена" />
+                        <Button x:Name="ConflictConfirmButton" Grid.Column="2" Content="Отключить и продолжить"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Command="{Binding Main.ConfirmConflictsCommand}" Margin="8,0,0,0"
+                                IsEnabled="{Binding Main.CanConfirmConflicts}"
+                                AutomationProperties.Name="Отключить и продолжить" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Calm unexpected-error notice -->
+        <Border Style="{StaticResource CardBorderStyle}" VerticalAlignment="Bottom" HorizontalAlignment="Center"
+                Margin="16,0,16,16" Padding="12,8" MaxWidth="388" Panel.ZIndex="30"
+                Visibility="{Binding HasNotice, Converter={StaticResource BoolToVisibility}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" Foreground="{DynamicResource Text}"
+                           VerticalAlignment="Center" Margin="0,0,8,0" />
+                <Button Grid.Column="1" Content="Понятно" Style="{StaticResource QuietButtonStyle}"
+                        Command="{Binding DismissNoticeCommand}" AutomationProperties.Name="Понятно" />
+            </Grid>
+        </Border>
     </Grid>
 </Window>

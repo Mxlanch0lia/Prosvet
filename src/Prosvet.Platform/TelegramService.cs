@@ -245,7 +245,7 @@ public sealed class TelegramService : ITelegramService
             if (_state is ServiceState.On or ServiceState.Starting)
             {
                 _state = ServiceState.Failed;
-                _error = "Telegram-прокси неожиданно остановился. Нажмите «Включить» ещё раз.";
+                _error = "Telegram-прокси неожиданно остановился. Включите его снова.";
                 notify = true;
             }
         }

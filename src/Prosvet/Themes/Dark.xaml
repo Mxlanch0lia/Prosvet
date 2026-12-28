@@ -1,0 +1,59 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Color x:Key="PageColor">#11161D</Color>
+    <Color x:Key="CardColor">#1A212B</Color>
+    <Color x:Key="HairlineColor">#2A3340</Color>
+    <Color x:Key="TextColor">#E8EDF3</Color>
+    <Color x:Key="MutedColor">#93A0B0</Color>
+    <Color x:Key="AccentColor">#5AAEF0</Color>
+    <Color x:Key="AccentTextColor">#0C1520</Color>
+    <Color x:Key="OkColor">#55C596</Color>
+    <Color x:Key="WarnColor">#E0AC4C</Color>
+    <Color x:Key="BadColor">#F0796E</Color>
+    <Color x:Key="OvercastAColor">#2A323D</Color>
+    <Color x:Key="OvercastBColor">#38424F</Color>
+    <Color x:Key="SkyAColor">#174F85</Color>
+    <Color x:Key="SkyBColor">#2A6CA6</Color>
+    <Color x:Key="OnSkyColor">#FFFFFF</Color>
+    <Color x:Key="OnOvercastColor">#D5DCE5</Color>
+
+    <SolidColorBrush x:Key="Page" Color="{StaticResource PageColor}" />
+    <SolidColorBrush x:Key="Card" Color="{StaticResource CardColor}" />
+    <SolidColorBrush x:Key="Hairline" Color="{StaticResource HairlineColor}" />
+    <SolidColorBrush x:Key="Text" Color="{StaticResource TextColor}" />
+    <SolidColorBrush x:Key="Muted" Color="{StaticResource MutedColor}" />
+    <SolidColorBrush x:Key="Accent" Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="AccentText" Color="{StaticResource AccentTextColor}" />
+    <SolidColorBrush x:Key="Ok" Color="{StaticResource OkColor}" />
+    <SolidColorBrush x:Key="Warn" Color="{StaticResource WarnColor}" />
+    <SolidColorBrush x:Key="Bad" Color="{StaticResource BadColor}" />
+    <SolidColorBrush x:Key="OvercastA" Color="{StaticResource OvercastAColor}" />
+    <SolidColorBrush x:Key="OvercastB" Color="{StaticResource OvercastBColor}" />
+    <SolidColorBrush x:Key="SkyA" Color="{StaticResource SkyAColor}" />
+    <SolidColorBrush x:Key="SkyB" Color="{StaticResource SkyBColor}" />
+    <SolidColorBrush x:Key="OnSky" Color="{StaticResource OnSkyColor}" />
+    <SolidColorBrush x:Key="OnOvercast" Color="{StaticResource OnOvercastColor}" />
+
+    <SolidColorBrush x:Key="AccentHover" Color="#72BEF5" />
+    <SolidColorBrush x:Key="AccentPressed" Color="#4B9BD8" />
+    <SolidColorBrush x:Key="QuietHover" Color="#16FFFFFF" />
+    <SolidColorBrush x:Key="QuietPressed" Color="#2BFFFFFF" />
+    <SolidColorBrush x:Key="Field" Color="#141B24" />
+    <SolidColorBrush x:Key="SwitchTrackOff" Color="#3A4554" />
+    <SolidColorBrush x:Key="SwitchTrackOffHover" Color="#485668" />
+    <SolidColorBrush x:Key="SwitchTrackOffPressed" Color="#56657A" />
+    <SolidColorBrush x:Key="SwitchTrackOnHover" Color="#72BEF5" />
+    <SolidColorBrush x:Key="SwitchTrackOnPressed" Color="#4B9BD8" />
+    <SolidColorBrush x:Key="SwitchThumb" Color="#E8EDF3" />
+    <SolidColorBrush x:Key="SwitchThumbOn" Color="#0C1520" />
+    <SolidColorBrush x:Key="BandButton" Color="#00000000" />
+    <SolidColorBrush x:Key="BandButtonHover" Color="#26FFFFFF" />
+    <SolidColorBrush x:Key="BandButtonPressed" Color="#40FFFFFF" />
+    <SolidColorBrush x:Key="Backdrop" Color="#B3080C12" />
+    <SolidColorBrush x:Key="SelectionBrush" Color="#665AAEF0" />
+
+    <LinearGradientBrush x:Key="SkyBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="{StaticResource SkyAColor}" Offset="0" />
+        <GradientStop Color="{StaticResource SkyBColor}" Offset="1" />
+    </LinearGradientBrush>
+</ResourceDictionary>

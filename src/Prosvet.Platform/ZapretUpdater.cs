@@ -18,8 +18,11 @@ public sealed class ZapretUpdater : IZapretUpdater
     private readonly AppPaths _paths;
     private readonly HttpClient _http;
     private readonly Func<bool> _isBypassOn;
+    private readonly Func<string, bool> _isCompatible;
 
-    public ZapretUpdater(AppPaths paths, HttpMessageHandler handler, Func<bool> isBypassOn)
+    /// <param name="isCompatible">Gets the unpacked update; false keeps the installed version.</param>
+    public ZapretUpdater(AppPaths paths, HttpMessageHandler handler, Func<bool> isBypassOn,
+        Func<string, bool> isCompatible)
     {
         _paths = paths;
         _http = new HttpClient(handler, disposeHandler: false)
@@ -27,6 +30,7 @@ public sealed class ZapretUpdater : IZapretUpdater
             Timeout = Timeout.InfiniteTimeSpan,
         };
         _isBypassOn = isBypassOn;
+        _isCompatible = isCompatible;
     }
 
     public string InstalledVersion
@@ -115,6 +119,9 @@ public sealed class ZapretUpdater : IZapretUpdater
             if (!IsValidLayout(staging))
                 throw new UserFacingException(
                     "В архиве обновления нет нужных файлов. Обновление не установлено.");
+            if (!_isCompatible(staging))
+                throw new UserFacingException(
+                    "Новая версия «Запрета» устроена иначе, и «Просвет» пока не умеет с ней работать. Осталась прежняя версия.");
             File.WriteAllText(Path.Combine(staging, FolderSwap.VersionMarker), version);
             ct.ThrowIfCancellationRequested();
             FolderSwap.Commit(_paths.Zapret, preserveUserLists: true);
