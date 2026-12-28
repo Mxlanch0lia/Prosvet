@@ -34,6 +34,9 @@ public static class DemoSetup
                 await pick.StartPickAsync();
                 break;
             }
+            case DemoScenario.Found:
+                shell.ShowOldSetupForDemo();
+                break;
             case DemoScenario.On:
                 await shell.Main.CheckSitesAsync();
                 break;

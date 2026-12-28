@@ -183,6 +183,11 @@ public sealed class MainPageViewModel : PageViewModel
 
     public async Task RequestBypassOnAsync()
     {
+        if (_shell.HasOldSetup)
+        {
+            _shell.RequestShowWindow();
+            return;
+        }
         if (_bypassBusy) return;
         await _shell.StopPickAsync();
         if (_bypassBusy) return;
@@ -220,13 +225,24 @@ public sealed class MainPageViewModel : PageViewModel
 
     public async Task RequestTelegramOnAsync()
     {
+        if (_shell.HasOldSetup)
+        {
+            _shell.RequestShowWindow();
+            return;
+        }
         if (_telegramBusy) return;
         if (_services.Telegram.State is ServiceState.On or ServiceState.Starting) return;
         await StartTelegramAsync();
     }
 
-    public Task RequestBypassOffAsync() => TurnBypassOffAsync();
-    public Task RequestTelegramOffAsync() => TurnTelegramOffAsync();
+    public Task RequestBypassOffAsync() => _shell.HasOldSetup ? ShowWindowOnlyAsync() : TurnBypassOffAsync();
+    public Task RequestTelegramOffAsync() => _shell.HasOldSetup ? ShowWindowOnlyAsync() : TurnTelegramOffAsync();
+
+    private Task ShowWindowOnlyAsync()
+    {
+        _shell.RequestShowWindow();
+        return Task.CompletedTask;
+    }
 
     public async Task CheckSitesAsync()
     {

@@ -35,13 +35,16 @@ public partial class MainWindow : Window
     {
         Detach();
         _shell = DataContext as ShellViewModel;
-        if (_shell is not null) _shell.Main.PropertyChanged += OnMainPropertyChanged;
+        if (_shell is null) return;
+        _shell.Main.PropertyChanged += OnMainPropertyChanged;
+        _shell.PropertyChanged += OnShellPropertyChanged;
     }
 
     private void Detach()
     {
         if (_shell is null) return;
         _shell.Main.PropertyChanged -= OnMainPropertyChanged;
+        _shell.PropertyChanged -= OnShellPropertyChanged;
         _shell = null;
     }
 
@@ -51,9 +54,17 @@ public partial class MainWindow : Window
             FocusConflictPanel();
     }
 
+    private void OnShellPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ShellViewModel.HasOldSetup) && _shell?.HasOldSetup == true)
+            FocusOldSetupPanel();
+    }
+
     private void OnIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
-        if (IsVisible && _shell?.Main.HasConflicts == true) FocusConflictPanel();
+        if (!IsVisible) return;
+        if (_shell?.Main.HasConflicts == true) FocusConflictPanel();
+        else if (_shell?.HasOldSetup == true) FocusOldSetupPanel();
     }
 
     private void FocusConflictPanel()
@@ -63,6 +74,15 @@ public partial class MainWindow : Window
             if (_shell?.Main.HasConflicts != true) return;
             if (ConflictConfirmButton.IsEnabled) ConflictConfirmButton.Focus();
             else ConflictCancelButton.Focus();
+        });
+    }
+
+    private void FocusOldSetupPanel()
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (_shell?.HasOldSetup != true) return;
+            OldSetupImportButton.Focus();
         });
     }
 

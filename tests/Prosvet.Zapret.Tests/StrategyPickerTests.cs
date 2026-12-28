@@ -142,6 +142,24 @@ public sealed class StrategyPickerTests
         Assert.False(bypass.IsOn);
     }
 
+    [Fact]
+    public async Task LogSaysWhatEachStrategyOpened()
+    {
+        using var temp = new TempDir();
+        var log = Path.Combine(temp.Path, "logs", "pick.log");
+        var bypass = new FakeBypass(Strategies("s1", "s2"));
+        bypass.FailStart.Add("s1");
+        var prober = new FakeProber(bypass, ScoreRule(0, new() { ["s2"] = 13 }, internet: true));
+
+        await new StrategyPicker(bypass, prober, log).PickAsync(null, CancellationToken.None);
+
+        var lines = await File.ReadAllLinesAsync(log);
+        Assert.Equal(4, lines.Length);
+        Assert.StartsWith("без обхода: 0 из 14. Не открылись: www.youtube.com TLS 1.3", lines[1]);
+        Assert.StartsWith("s1: не запустился.", lines[2]);
+        Assert.Equal("s2: 13 из 14. Не открылись: updates.discord.com TLS 1.3", lines[3]);
+    }
+
     private sealed class ListProgress : IProgress<PickProgress>
     {
         public List<PickProgress> Items { get; } = [];

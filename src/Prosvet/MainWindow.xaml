@@ -15,7 +15,21 @@
         SnapsToDevicePixels="True">
     <Grid Width="420" Height="640" Background="{DynamicResource Page}">
         <ContentControl Content="{Binding CurrentPage}" Focusable="False"
-                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+            <ContentControl.Style>
+                <Style TargetType="{x:Type ContentControl}">
+                    <Setter Property="IsEnabled" Value="True" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasOldSetup}" Value="True">
+                            <Setter Property="IsEnabled" Value="False" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Main.HasConflicts}" Value="True">
+                            <Setter Property="IsEnabled" Value="False" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ContentControl.Style>
+        </ContentControl>
 
         <!-- Startup / payload preparation -->
         <Grid Background="{DynamicResource Page}"
@@ -38,6 +52,61 @@
                             AutomationProperties.Name="Повторить подготовку файлов" />
                 </StackPanel>
             </StackPanel>
+        </Grid>
+
+        <!-- Old setup panel -->
+        <Grid Background="{DynamicResource Backdrop}" Panel.ZIndex="15"
+              Visibility="{Binding HasOldSetup, Converter={StaticResource BoolToVisibility}}">
+            <Border Style="{StaticResource CardBorderStyle}" Width="360" Padding="20"
+                    VerticalAlignment="Center" HorizontalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="{Binding OldSetup.Title}" FontSize="16" FontWeight="SemiBold"
+                               Foreground="{DynamicResource Text}" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding OldSetup.Lines}" Margin="0,10,0,0" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" Style="{StaticResource BodyTextStyle}"
+                                           Foreground="{DynamicResource Text}" Margin="0,0,0,4" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding OldSetup.Note}" Style="{StaticResource SecondaryTextStyle}"
+                               Margin="0,8,0,0" />
+                    <Grid Margin="0,12,0,0"
+                          Visibility="{Binding OldSetup.ShowStartWithWindows, Converter={StaticResource BoolToVisibility}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Запускать «Просвет» вместе с Windows" Foreground="{DynamicResource Text}"
+                                   TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <ToggleButton Grid.Column="1" Style="{StaticResource SwitchStyle}"
+                                      IsChecked="{Binding OldSetup.StartWithWindows, Mode=TwoWay}"
+                                      IsEnabled="{Binding OldSetup.IsSwitchEnabled}"
+                                      VerticalAlignment="Center"
+                                      AutomationProperties.Name="Запускать «Просвет» вместе с Windows" />
+                    </Grid>
+                    <TextBlock Text="{Binding OldSetup.Error}" Margin="0,10,0,0"
+                               Visibility="{Binding OldSetup.HasError, Converter={StaticResource BoolToVisibility}}"
+                               Style="{StaticResource ErrorTextStyle}" />
+                    <Grid Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="1" Content="Не переносить"
+                                Style="{StaticResource QuietButtonStyle}"
+                                Command="{Binding OldSetup.DeclineCommand}"
+                                AutomationProperties.Name="Не переносить" />
+                        <Button x:Name="OldSetupImportButton" Grid.Column="2"
+                                Content="{Binding OldSetup.ImportButtonText}"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Command="{Binding OldSetup.ImportCommand}" Margin="8,0,0,0"
+                                AutomationProperties.Name="Перенести" />
+                    </Grid>
+                </StackPanel>
+            </Border>
         </Grid>
 
         <!-- Conflicts panel -->

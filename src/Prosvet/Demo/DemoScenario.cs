@@ -15,6 +15,7 @@ public enum DemoScenario
     Sites,
     Diagnostics,
     First,
+    Found,
 }
 
 public static class DemoParse
@@ -33,6 +34,7 @@ public static class DemoParse
             case "sites": scenario = DemoScenario.Sites; return true;
             case "diagnostics": scenario = DemoScenario.Diagnostics; return true;
             case "first": scenario = DemoScenario.First; return true;
+            case "found": scenario = DemoScenario.Found; return true;
             default: scenario = DemoScenario.Off; return false;
         }
     }
@@ -78,6 +80,16 @@ public static class DemoServices
         else if (scenario == DemoScenario.NotNeeded)
             picker.Result = new PickResult(PickOutcome.NotNeeded, null, 0, 14);
 
+        var oldSetup = new FakeOldSetupImporter();
+        if (scenario == DemoScenario.Found)
+        {
+            oldSetup.Setup = new OldSetup(
+                new OldZapret("general (ALT3)", GameMode.Off, null,
+                    new[] { "example.ru", "example.org", "example.net", "example.com", "example.io" },
+                    true),
+                new OldTelegramProxy(1443, "0123456789abcdef0123456789abcdef", true));
+        }
+
         return new Services(
             new FakeSettingsStore(settings),
             bypass,
@@ -88,6 +100,7 @@ public static class DemoServices
             new FakeZapretUpdater(),
             new FakeDiagnostics(),
             new FakeAutostart(),
-            new FakePayloadInstaller());
+            new FakePayloadInstaller(),
+            oldSetup);
     }
 }

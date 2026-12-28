@@ -16,7 +16,8 @@ public sealed class Services(
     IZapretUpdater updater,
     IDiagnostics diagnostics,
     IAutostart autostart,
-    IPayloadInstaller payloadInstaller)
+    IPayloadInstaller payloadInstaller,
+    IOldSetupImporter oldSetup)
 {
     public ISettingsStore Settings { get; } = settings;
     public IBypassService Bypass { get; } = bypass;
@@ -28,24 +29,29 @@ public sealed class Services(
     public IDiagnostics Diagnostics { get; } = diagnostics;
     public IAutostart Autostart { get; } = autostart;
     public IPayloadInstaller PayloadInstaller { get; } = payloadInstaller;
+    public IOldSetupImporter OldSetup { get; } = oldSetup;
 
     /// <summary>The caller has already made <paramref name="paths"/>.Root safe with <see cref="SecureDirectory"/>.</summary>
     public static Services CreateReal(AppPaths paths)
     {
         var settings = new SettingsStore(paths.Settings);
         var bypass = new BypassService(paths, settings);
+        var sites = new UserSites(paths);
+        var autostart = new Autostart(paths, Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory));
         return new Services(
             settings,
             bypass,
-            new StrategyPicker(bypass),
+            new StrategyPicker(bypass, Path.Combine(paths.Logs, "pick.log")),
             new SiteChecker(),
-            new UserSites(paths),
+            sites,
             new TelegramService(paths, settings),
             new ZapretUpdater(paths, new SocketsHttpHandler(), () => bypass.State is not (ServiceState.Off or ServiceState.Failed),
                 BypassService.CheckCompatible),
             new Diagnostics(paths, bypass.FindConflicts),
-            new Autostart(paths, Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory)),
-            new PayloadInstaller(paths, AppPaths.BundledPayload));
+            autostart,
+            new PayloadInstaller(paths, AppPaths.BundledPayload),
+            new OldSetupImporter(settings, bypass, sites, autostart,
+                new OldZapretFinder(paths.Root), new OldTelegramProxyFinder()));
     }
 
 #if DEBUG

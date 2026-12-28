@@ -29,6 +29,9 @@ public sealed record AppSettings
 
     /// <summary>The "still running in the tray" hint was shown.</summary>
     public bool TrayHintShown { get; init; }
+
+    /// <summary>The offer to take over settings from separately installed programs was answered.</summary>
+    public bool OldSetupAnswered { get; init; }
 }
 
 public interface ISettingsStore

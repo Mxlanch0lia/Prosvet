@@ -1,5 +1,6 @@
 using Prosvet.Core;
 using Prosvet.Infrastructure;
+using CoreOldSetup = Prosvet.Core.OldSetup;
 
 namespace Prosvet.ViewModels;
 
@@ -10,6 +11,7 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
     private readonly IUiDispatcher _ui;
     private PageViewModel? _currentPage;
     private PickPageViewModel? _savedPick;
+    private OldSetupViewModel? _oldSetup;
     private bool _isReady;
     private bool _isPreparing;
     private string _startupError = string.Empty;
@@ -29,6 +31,18 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
 
     public MainPageViewModel Main { get; }
     public PageViewModel? CurrentPage => _currentPage;
+
+    public OldSetupViewModel? OldSetup
+    {
+        get => _oldSetup;
+        private set
+        {
+            if (!SetProperty(ref _oldSetup, value)) return;
+            OnPropertyChanged(nameof(HasOldSetup));
+        }
+    }
+
+    public bool HasOldSetup => _oldSetup is not null;
     public AsyncCommand RetryStartupCommand { get; }
     public RelayCommand DismissNoticeCommand { get; }
 
@@ -57,13 +71,22 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
             await _services.PayloadInstaller.EnsureAsync(CancellationToken.None);
             _services.Bypass.Reload();
             _ = RefreshAutostartAsync();
+            var oldSetup = await FindOldSetupAsync();
             if (_disposed) return;
             _isReady = true;
             _isPreparing = false;
             NotifyStartup();
             Main.OnNavigatedTo();
             SetCurrentPage(Main);
-            _ = RestoreAsync();
+            if (oldSetup is not null)
+            {
+                OldSetup = new OldSetupViewModel(_services, this, oldSetup);
+                RequestShowWindow();
+            }
+            else
+            {
+                _ = RestoreAsync();
+            }
         }
         catch (Exception ex)
         {
@@ -89,6 +112,31 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
         NotifyStartup();
         Main.OnNavigatedTo();
         SetCurrentPage(Main);
+    }
+
+#if DEBUG
+    public void ShowOldSetupForDemo()
+    {
+        var setup = _services.OldSetup.Find();
+        if (setup is not null) OldSetup = new OldSetupViewModel(_services, this, setup);
+    }
+#endif
+
+    public async Task CompleteOldSetupImportAsync(CoreOldSetup setup)
+    {
+        OldSetup = null;
+        Main.OnNavigatedTo();
+        await RestoreAsync();
+        if (_disposed) return;
+        if (string.IsNullOrWhiteSpace(_services.Settings.Current.Strategy) && setup.Zapret is not null)
+            OpenPickFirst(true);
+    }
+
+    public async Task DeclineOldSetupAsync()
+    {
+        _services.OldSetup.Decline();
+        OldSetup = null;
+        await RestoreAsync();
     }
 
     public void ShowMain()
@@ -221,6 +269,19 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             AppLog.Error("Autostart.Refresh", ex);
+        }
+    }
+
+    private async Task<CoreOldSetup?> FindOldSetupAsync()
+    {
+        try
+        {
+            return await Task.Run(_services.OldSetup.Find);
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("OldSetup.Find", ex);
+            return null;
         }
     }
 

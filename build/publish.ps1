@@ -11,6 +11,12 @@ if (-not (Test-Path (Join-Path $payload 'versions.json'))) { throw 'No payload f
 
 $version = ([xml](Get-Content (Join-Path $root 'Directory.Build.props'))).Project.PropertyGroup.Version
 $out = Join-Path $root "artifacts\Prosvet-$version"
+$exe = Join-Path $out 'Prosvet.exe'
+if (Test-Path $exe) {
+    # A running copy would be left half deleted.
+    try { [IO.File]::Open($exe, 'Open', 'ReadWrite', 'None').Dispose() }
+    catch { throw "Prosvet is running from $out. Exit it first (tray icon) or raise the version." }
+}
 if (Test-Path $out) { Remove-Item $out -Recurse -Force }
 
 $arguments = @('publish', (Join-Path $root 'src\Prosvet'), '-c', 'Release', '-r', 'win-x64', '--self-contained', 'true',
@@ -20,7 +26,7 @@ if ($RestoreSource) { $arguments += "-p:RestoreSources=$RestoreSource" }
 if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed' }
 
 Copy-Item $payload $out -Recurse
-Copy-Item (Join-Path $root 'THIRD-PARTY.md') $out
+Copy-Item (Join-Path $root 'THIRD-PARTY.md'), (Join-Path $root 'LICENSE'), (Join-Path $root 'README.md') $out
 Copy-Item (Join-Path $root 'licenses') $out -Recurse
 $packages = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { Join-Path $env:USERPROFILE '.nuget\packages' }
 $runtime = Get-ChildItem (Join-Path $packages 'microsoft.netcore.app.runtime.win-x64') -Directory |

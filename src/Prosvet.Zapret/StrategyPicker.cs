@@ -32,13 +32,17 @@ public sealed class StrategyPicker : IStrategyPicker
 
     private readonly IBypassControl _bypass;
     private readonly IProber _prober;
+    private readonly string? _logFile;
 
-    public StrategyPicker(BypassService bypass) : this(new BypassControlAdapter(bypass), new Prober())
+    /// <param name="logFile">Rewritten by every search: what each strategy opened.</param>
+    public StrategyPicker(BypassService bypass, string? logFile = null)
+        : this(new BypassControlAdapter(bypass), new Prober(), logFile)
     {
     }
 
-    internal StrategyPicker(IBypassControl bypass, IProber prober)
+    internal StrategyPicker(IBypassControl bypass, IProber prober, string? logFile = null)
     {
+        _logFile = logFile;
         _bypass = bypass;
         _prober = prober;
     }
@@ -46,11 +50,12 @@ public sealed class StrategyPicker : IStrategyPicker
     public async Task<PickResult> PickAsync(IProgress<PickProgress>? progress, CancellationToken ct)
     {
         var maxScore = Targets.Probe.Length * 2;
+        StartLog();
         try
         {
             await _bypass.StopAsync().ConfigureAwait(false);
 
-            var baseline = await ScoreAsync(ct).ConfigureAwait(false);
+            var baseline = await ScoreAsync("без обхода", ct).ConfigureAwait(false);
             if (baseline == maxScore)
             {
                 return new PickResult(PickOutcome.NotNeeded, null, baseline, maxScore);
@@ -82,6 +87,7 @@ public sealed class StrategyPicker : IStrategyPicker
                 var started = await _bypass.StartWithAsync(strategy, ct).ConfigureAwait(false);
                 if (!started)
                 {
+                    Log($"{strategy.Id}: не запустился. {_bypass.LastStartError}");
                     if (!anyStarted)
                     {
                         failuresWhileNoneStarted++;
@@ -100,7 +106,7 @@ public sealed class StrategyPicker : IStrategyPicker
                 try
                 {
                     await Task.Delay(SettleDelay, ct).ConfigureAwait(false);
-                    score = await ScoreAsync(ct).ConfigureAwait(false);
+                    score = await ScoreAsync(strategy.Id, ct).ConfigureAwait(false);
                 }
                 finally
                 {
@@ -132,7 +138,7 @@ public sealed class StrategyPicker : IStrategyPicker
         }
     }
 
-    private async Task<int> ScoreAsync(CancellationToken ct)
+    private async Task<int> ScoreAsync(string name, CancellationToken ct)
     {
         var probes = new List<Task<bool>>(Targets.Probe.Length * 2);
         foreach (var url in Targets.Probe)
@@ -142,7 +148,39 @@ public sealed class StrategyPicker : IStrategyPicker
         }
 
         var results = await Task.WhenAll(probes).ConfigureAwait(false);
-        return results.Count(ok => ok);
+        var failed = results
+            .Select((ok, i) => (ok, What: $"{new Uri(Targets.Probe[i / 2]).Host} TLS 1.{(i % 2 == 0 ? 3 : 2)}"))
+            .Where(r => !r.ok).Select(r => r.What).ToArray();
+        var score = results.Length - failed.Length;
+        Log($"{name}: {score} из {results.Length}" + (failed.Length > 0 ? $". Не открылись: {string.Join(", ", failed)}" : ""));
+        return score;
+    }
+
+    private void StartLog()
+    {
+        if (_logFile is null) return;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(_logFile)!);
+            File.WriteAllText(_logFile, $"{AppInfo.Name} {AppInfo.Version}, {DateTime.Now:yyyy-MM-dd HH:mm}{Environment.NewLine}");
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // The search works without its log.
+        }
+    }
+
+    private void Log(string line)
+    {
+        if (_logFile is null) return;
+        try
+        {
+            File.AppendAllText(_logFile, line + Environment.NewLine);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // The search works without its log.
+        }
     }
 
     private async Task<bool> ProbeUrlAsync(string url, CancellationToken ct)

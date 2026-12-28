@@ -9,8 +9,8 @@ public sealed class UserSites : IUserSites
     internal const string CommentLine = "# Never leave this file empty";
     internal const string Placeholder = "domain.example.abc";
 
+    private static readonly IdnMapping Idn = new();
     private readonly string _file;
-    private readonly IdnMapping _idn = new();
 
     public UserSites(AppPaths paths)
     {
@@ -32,7 +32,7 @@ public sealed class UserSites : IUserSites
 
             try
             {
-                line = _idn.GetUnicode(line).ToLowerInvariant();
+                line = Idn.GetUnicode(line).ToLowerInvariant();
             }
             catch (ArgumentException)
             {
@@ -74,7 +74,7 @@ public sealed class UserSites : IUserSites
         File.WriteAllText(_file, text.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
     }
 
-    private string? Normalize(string input)
+    internal static string? Normalize(string input)
     {
         var value = input;
 
@@ -126,7 +126,7 @@ public sealed class UserSites : IUserSites
         string ascii;
         try
         {
-            ascii = _idn.GetAscii(value).ToLowerInvariant();
+            ascii = Idn.GetAscii(value).ToLowerInvariant();
         }
         catch (ArgumentException)
         {
